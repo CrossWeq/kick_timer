@@ -79,9 +79,20 @@
         const triggerWord = rawTrigger;
         const durationMinutes = Math.max(1, parseInt(params.get('duration')) || 1);
         const topText = params.get('text') || '';
-        const fontFamily = params.get('font') || "'Fredoka', sans-serif";
+        const ALLOWED_FONTS = new Set([
+            "'Fredoka', sans-serif",
+            "Impact",
+            "'Bangers', cursive",
+            "'Press Start 2P', cursive",
+            "'Teko', sans-serif",
+            "'Pacifico', cursive",
+            "'Comic Sans MS', cursive"
+        ]);
+        const rawFont = (params.get('font') || '').trim();
+        const fontFamily = ALLOWED_FONTS.has(rawFont) ? rawFont : "'Fredoka', sans-serif";
         const targetOpacity = Math.min(1, Math.max(0.1, parseFloat(params.get('opacity')) || 1));
-        const color = '#' + (params.get('color') || '53ff53').replace(/^#/, '');
+        const rawColorHex = (params.get('color') || '53ff53').trim().replace(/^#/, '');
+        const color = '#' + (/^[0-9a-fA-F]{6}$/.test(rawColorHex) ? rawColorHex : '53ff53');
         const hasBorder = params.get('border') === '1';
 
         const container = document.getElementById('timer-container');
@@ -248,8 +259,18 @@
                 return;
             }
 
-            const KICK_TIMER_WORKER = (params.get('api') || 'https://kick-timer-api.crosweq204.workers.dev').replace(/\/$/, '');
+            const DEFAULT_KICK_TIMER_WORKER = 'https://kick-timer-api.crosweq204.workers.dev';
             const FALLBACK_WORKER = 'https://droppool-kick-api.crosweq204.workers.dev';
+            const ALLOWED_TIMER_API_ORIGINS = new Set([DEFAULT_KICK_TIMER_WORKER, FALLBACK_WORKER]);
+            const KICK_TIMER_WORKER = (() => {
+                const raw = (params.get('api') || '').trim().replace(/\/+$/, '');
+                if (!raw) return DEFAULT_KICK_TIMER_WORKER;
+                try {
+                    const u = new URL(raw);
+                    if (ALLOWED_TIMER_API_ORIGINS.has(u.origin)) return u.origin;
+                } catch (e) { }
+                return DEFAULT_KICK_TIMER_WORKER;
+            })();
 
             let broadcasterId = null;
             let subscribeData = null;

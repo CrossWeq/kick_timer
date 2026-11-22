@@ -391,8 +391,18 @@
 
     <script>
         const pageParams = new URLSearchParams(window.location.search);
-        const KICK_TIMER_WORKER = (pageParams.get('api') || 'https://kick-timer-api.crosweq204.workers.dev').replace(/\/$/, '');
+        const DEFAULT_KICK_TIMER_WORKER = 'https://kick-timer-api.crosweq204.workers.dev';
         const FALLBACK_KICK_WORKER = 'https://droppool-kick-api.crosweq204.workers.dev';
+        const ALLOWED_TIMER_API_ORIGINS = new Set([DEFAULT_KICK_TIMER_WORKER, FALLBACK_KICK_WORKER]);
+        const KICK_TIMER_WORKER = (() => {
+            const raw = (pageParams.get('api') || '').trim().replace(/\/+$/, '');
+            if (!raw) return DEFAULT_KICK_TIMER_WORKER;
+            try {
+                const u = new URL(raw);
+                if (ALLOWED_TIMER_API_ORIGINS.has(u.origin)) return u.origin;
+            } catch (e) { }
+            return DEFAULT_KICK_TIMER_WORKER;
+        })();
 
         let verifiedChannelId = '';
         let verifiedSlug = '';
