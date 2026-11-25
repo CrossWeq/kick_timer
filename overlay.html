@@ -133,6 +133,7 @@
 
         let remainingSeconds = 0;
         let timerInterval = null;
+        let hideTimeout = null;
 
         function playSound(type) {
             if (type !== 'end') return;
@@ -186,6 +187,11 @@
         }
 
         function triggerAddDuration(customMinutes) {
+            if (hideTimeout !== null) {
+                clearTimeout(hideTimeout);
+                hideTimeout = null;
+            }
+
             let minutesToAdd = durationMinutes;
             if (typeof customMinutes === 'number' && !isNaN(customMinutes) && customMinutes > 0) {
                 minutesToAdd = customMinutes;
@@ -229,8 +235,9 @@
                     playSound('end');
 
                     // 3 saniye sonra gizle
-                    setTimeout(() => {
+                    hideTimeout = setTimeout(() => {
                         container.classList.remove('visible');
+                        hideTimeout = null;
                     }, 3000);
                 } else {
                     updateDisplay();
