@@ -218,8 +218,26 @@
             }
         }
 
-        // Test amaçlı konsoldan çalıştırmak için: örn window.testAdd(20) veya window.testAdd()
+        function resetTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (hideTimeout !== null) {
+                clearTimeout(hideTimeout);
+                hideTimeout = null;
+            }
+
+            remainingSeconds = 0;
+            updateDisplay();
+            container.classList.remove('animate-add');
+            container.classList.remove('visible');
+        }
+
+        // Test amaçlı konsoldan çalıştırmak için:
+        // örn window.testAdd(20), window.testAdd() veya window.testReset()
         window.testAdd = (mins) => triggerAddDuration(mins);
+        window.testReset = () => resetTimer();
 
         function startTimer() {
             if (timerInterval) clearInterval(timerInterval);
@@ -372,7 +390,13 @@
                     // Örn: !sus (varsayılan süre) veya !sus 20 (20 dakika), !sus 12 (12 dakika)
                     const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     const escapedTrigger = escapeRegExp(triggerWord);
+                    const resetRegex = new RegExp('^' + escapedTrigger + '(?:\\s+(?:reset|sifirla|sıfırla|0))(?:\\s|$)', 'i');
                     const cmdRegex = new RegExp('^' + escapedTrigger + '(?:\\s+(\\d+(?:[.,]\\d+)?))?(?:\\s|$)', 'i');
+                    if (resetRegex.test(content)) {
+                        console.log(`[KickTimer] Sayaç sıfırlandı! Gönderen: ${senderUsername}, Mesaj: ${content}`);
+                        resetTimer();
+                        return;
+                    }
                     const match = content.match(cmdRegex);
 
                     if (match) {
